@@ -85,3 +85,69 @@
     iniciar();
   }
 })();
+
+/* PORTADAS AUTOMATICAS CHEVROLET */
+(function () {
+  const url = "https://raw.githubusercontent.com/autodiagramascl-png/multimanuales-imagenes/main/chevrolet_portada.png.png";
+
+  const selector = ".theme-image-placeholder,.product-block__image-placeholder";
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .mm-chevrolet-fondo {
+      background: transparent url("${url}") center center / contain no-repeat !important;
+    }
+    .mm-chevrolet-fondo > *,
+    .mm-chevrolet-fondo::before,
+    .mm-chevrolet-fondo::after {
+      visibility: hidden !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function portada(host) {
+    if (!host) return;
+    const ph = host.matches(selector)
+      ? host : host.querySelector(selector);
+
+    if (!ph || ph.classList.contains("mm-chevrolet-fondo")) return;
+
+    ph.classList.add("mm-chevrolet-fondo");
+    ph.setAttribute("role", "img");
+    ph.setAttribute("aria-label", "Manual de Taller Chevrolet");
+  }
+
+  function actualizar() {
+    document.querySelectorAll(".product-block__canvas").forEach(c => {
+      const a = c.closest("a[href*='manual-de-taller-chevrolet-']") ||
+        c.closest(".product-block")?.querySelector("a[href*='manual-de-taller-chevrolet-']");
+      if (a) portada(c);
+    });
+
+    if (/manual-de-taller-chevrolet-/i.test(location.pathname)) {
+      portada(document.querySelector(".product-gallery,.product-page__gallery"));
+    }
+  }
+
+  function iniciar() {
+    actualizar();
+    let pendiente = false;
+    new MutationObserver(() => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        actualizar();
+      });
+    }).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+})();
